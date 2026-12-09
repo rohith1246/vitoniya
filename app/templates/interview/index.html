@@ -9,8 +9,8 @@
         <div class="section-header">
             <div>
                 <span class="section-num">INTERVIEW PREPARATION</span>
-                <h1>Interview Questions</h1>
-                <p class="muted" style="margin:0;">Practical Q&amp;A sets for software developer placements and backend engineering rounds.</p>
+                <h1>Interview Questions (400+ Q&amp;As)</h1>
+                <p class="muted" style="margin:0;">Batch-wise 100-question banks for Java, Python, SQL &amp; PostgreSQL, plus AI Agents and System Design.</p>
             </div>
 
             <form method="get" action="/interview-questions" class="filter-bar">
@@ -30,6 +30,13 @@
         </div>
 
         {% if guides %}
+        <div class="filter-bar" style="margin-bottom:1.5rem;">
+            <a href="/interview-questions" class="btn btn-sm {% if selected_category == 'All' %}btn-primary{% else %}btn-secondary{% endif %}">All ({{ guides|length }})</a>
+            {% for cat in categories %}
+                <a href="/interview-questions?category={{ cat | urlencode }}" class="btn btn-sm {% if selected_category == cat %}btn-primary{% else %}btn-secondary{% endif %}">{{ cat }}</a>
+            {% endfor %}
+        </div>
+
         <div class="card-grid">
             {% for guide in guides %}
             <article class="card card-course card-interactive">

@@ -67,6 +67,10 @@ def home(
         .order_by(Course.created_at.desc())
         .all()
     )
+    featured_guides = [
+        next(g for g in INTERVIEW_GUIDES if g["category"] == cat)
+        for cat in ("Java", "Python", "SQL", "PostgreSQL")
+    ]
     course_meta = _course_stats(courses, user, db)
     return templates.TemplateResponse(
         request,
@@ -75,7 +79,7 @@ def home(
             "user": user,
             "courses": courses,
             "course_meta": course_meta,
-            "interview_guides": INTERVIEW_GUIDES[:3],
+            "interview_guides": featured_guides,
         },
     )
 
@@ -284,12 +288,25 @@ def interview_questions_index(
     )
 
 
+LEGACY_INTERVIEW_REDIRECTS = {
+    "java-fresher-backend-interview-questions": "java-interview-questions-part-1-core-oop",
+    "python-fastapi-interview-questions": "python-interview-questions-part-1-core-memory",
+    "sql-dbms-interview-questions": "sql-interview-questions-part-1-fundamentals",
+}
+
+
 @router.get("/interview-questions/{slug}")
 def interview_question_detail(
     slug: str,
     request: Request,
     user: Optional[User] = Depends(get_optional_user),
 ):
+    if slug in LEGACY_INTERVIEW_REDIRECTS:
+        return RedirectResponse(
+            url=f"/interview-questions/{LEGACY_INTERVIEW_REDIRECTS[slug]}",
+            status_code=status.HTTP_301_MOVED_PERMANENTLY,
+        )
+
     idx = next((i for i, g in enumerate(INTERVIEW_GUIDES) if g["slug"] == slug), None)
     if idx is None:
         raise HTTPException(status_code=404, detail="Interview question guide not found.")
