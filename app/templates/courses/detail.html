@@ -5,67 +5,111 @@
 
 {% block content %}
 <section class="section">
-    <div class="container" style="max-width: 900px;">
-        <div style="margin-bottom:1.25rem; font-size:0.85rem;">
-            <a href="/courses" class="link-reveal muted">&larr; Back to Explore Courses</a>
+    <div class="container" style="max-width: 1020px;">
+        <div style="margin-bottom:1.25rem; font-size:0.88rem;">
+            <a href="/courses" class="link-reveal" style="color:var(--forest);">&larr; Back to Explore Courses</a>
         </div>
 
-        <div class="card-meta" style="margin-bottom:0.9rem;">
-            <span class="tag tag-green">{{ course.category }}</span>
-            <span class="tag">{{ course.level }}</span>
-            <span class="tag">{{ course.total_lessons }} lessons</span>
-            {% if total_mins > 0 %}
-                <span class="tag">{{ total_mins }} min total</span>
-            {% endif %}
-        </div>
-
-        <h1 style="margin-bottom:0.75rem;">{{ course.title }}</h1>
-        <p class="lead" style="margin-bottom:1.5rem;">{{ course.description }}</p>
-
-        {% if user and is_enrolled %}
-        <div class="card" style="margin-bottom:1.75rem; padding:1.1rem 1.35rem;">
-            <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:0.45rem;">
-                <span>Your course progress</span>
-                <strong>{{ progress_pct }}%</strong>
+        <div class="course-hero-clean">
+            <div class="card-meta" style="margin-bottom:1.1rem;">
+                <span class="pill-badge">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <span>{{ course.category }}</span>
+                </span>
+                <span class="pill-badge">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>{{ course.level }}</span>
+                </span>
+                <span class="pill-badge">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>{{ course.total_lessons }} {{ "lesson" if course.total_lessons == 1 else "lessons" }}{% if total_mins > 0 %} &middot; {{ total_mins }} min total{% endif %}</span>
+                </span>
             </div>
-            <div class="progress-track">
-                <div class="progress-fill" style="width: {{ progress_pct }}%;"></div>
-            </div>
-        </div>
-        {% endif %}
 
-        <div style="margin-bottom: 2.75rem; display:flex; gap:0.75rem; flex-wrap:wrap;">
-            {% if is_enrolled and first_lesson %}
-                <a href="/courses/{{ course.slug }}/{{ first_lesson.slug or first_lesson.id }}" class="btn btn-primary">Continue Course &rarr;</a>
-            {% elif user %}
-                <form action="/courses/{{ course.slug }}/enroll" method="post" style="margin:0;" data-loading-text="Joining...">
-                    <button type="submit" class="btn btn-primary">Join Course Free</button>
-                </form>
-                {% if first_lesson %}
-                    <a href="/courses/{{ course.slug }}/{{ first_lesson.slug or first_lesson.id }}" class="btn btn-secondary">Preview Lesson 01</a>
+            <h1 class="course-hero-title">
+                {% if course.title.startswith("100 Days") %}
+                    <span class="accent-phrase">100 Days</span>{{ course.title[8:] }}
+                {% else %}
+                    {{ course.title }}
                 {% endif %}
-            {% else %}
-                <a href="/signup?next=/courses/{{ course.slug }}" class="btn btn-primary">Join Course Free</a>
-                {% if first_lesson %}
-                    <a href="/courses/{{ course.slug }}/{{ first_lesson.slug or first_lesson.id }}" class="btn btn-secondary">Read Lesson 01 Free</a>
-                {% endif %}
+            </h1>
+            <div class="title-accent-bar" aria-hidden="true"></div>
+
+            <p class="lead" style="margin-bottom:1.85rem; max-width: 62ch;">{{ course.description }}</p>
+
+            {% if user and is_enrolled %}
+            <div class="card" style="margin-bottom:1.75rem; padding:1.1rem 1.35rem; max-width:560px;">
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:0.45rem;">
+                    <span>Your course progress</span>
+                    <strong style="color:var(--forest);">{{ progress_pct }}%</strong>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width: {{ progress_pct }}%;"></div>
+                </div>
+            </div>
             {% endif %}
+
+            <div class="hero-actions" style="margin-bottom: 2.75rem;">
+                {% if is_enrolled and first_lesson %}
+                    <a href="/courses/{{ course.slug }}/{{ first_lesson.slug or first_lesson.id }}" class="btn btn-primary">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        <span>Continue Course &rarr;</span>
+                    </a>
+                {% elif user %}
+                    <form action="/courses/{{ course.slug }}/enroll" method="post" style="margin:0;" data-loading-text="Joining...">
+                        <button type="submit" class="btn btn-primary">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            <span>Join Course Free &rarr;</span>
+                        </button>
+                    </form>
+                    {% if first_lesson %}
+                        <a href="/courses/{{ course.slug }}/{{ first_lesson.slug or first_lesson.id }}" class="btn btn-secondary">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                            <span>Read Lesson 01 Free</span>
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="/signup?next=/courses/{{ course.slug }}" class="btn btn-primary">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        <span>Join Course Free &rarr;</span>
+                    </a>
+                    {% if first_lesson %}
+                        <a href="/courses/{{ course.slug }}/{{ first_lesson.slug or first_lesson.id }}" class="btn btn-secondary">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                            <span>Read Lesson 01 Free</span>
+                        </a>
+                    {% endif %}
+                {% endif %}
+            </div>
         </div>
 
-        <div class="split-2" style="margin-bottom:2.75rem;">
-            <div class="journal-note">
-                <div class="journal-note-label">Course Structure</div>
-                <p style="margin:0; font-size:0.93rem;">
-                    This track contains <strong>{{ course.modules|length }} modules</strong> and
-                    <strong>{{ course.total_lessons }} lessons</strong>{% if total_mins > 0 %} (~{{ total_mins }} minutes of study){% endif %}.
-                    Lessons are self-paced and can be revisited anytime.
-                </p>
+        <div class="split-2 info-cards-row" style="margin-bottom:3rem;">
+            <div class="feature-card">
+                <div class="feature-icon-circle" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="4" rx="1"/><rect x="2" y="16" width="6" height="4" rx="1"/><rect x="16" y="16" width="6" height="4" rx="1"/><path d="M5 16v-4h14v4"/><path d="M12 6v6"/></svg>
+                </div>
+                <div class="feature-divider" aria-hidden="true"></div>
+                <div>
+                    <h3>Course Structure</h3>
+                    <p class="muted" style="margin:0; font-size:0.92rem;">
+                        This track contains <strong>{{ course.modules|length }} {{ "module" if course.modules|length == 1 else "modules" }}</strong> and
+                        <strong>{{ course.total_lessons }} {{ "lesson" if course.total_lessons == 1 else "lessons" }}</strong>{% if total_mins > 0 %} (~{{ total_mins }} minutes of study){% endif %}.
+                        Lessons are self-paced and can be revisited anytime.
+                    </p>
+                </div>
             </div>
-            <div class="journal-note">
-                <div class="journal-note-label">Completion Requirement</div>
-                <p style="margin:0; font-size:0.93rem;">
-                    Read through each chapter in sequence and mark all {{ course.total_lessons }} lessons as completed to reach 100% in your Learning Journal.
-                </p>
+
+            <div class="feature-card">
+                <div class="feature-icon-circle" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div class="feature-divider" aria-hidden="true"></div>
+                <div>
+                    <h3>Completion Requirement</h3>
+                    <p class="muted" style="margin:0; font-size:0.92rem;">
+                        Read through each chapter in sequence and mark all {{ course.total_lessons }} {{ "lesson" if course.total_lessons == 1 else "lessons" }} as completed to reach 100% in your Learning Journal.
+                    </p>
+                </div>
             </div>
         </div>
 

@@ -1288,6 +1288,75 @@ input:focus, select:focus, textarea:focus {
     flex-shrink: 0;
 }
 
+/* Course Detail Clean Hero & Circular-Icon Feature Cards */
+.pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.34rem 0.85rem;
+    border-radius: 999px;
+    background: var(--forest-soft);
+    color: var(--forest);
+    border: 1px solid #D1E4D8;
+}
+
+.course-hero-title {
+    font-size: clamp(2.1rem, 4.2vw, 3.15rem);
+    line-height: 1.1;
+    margin: 0 0 0.85rem;
+    max-width: 22ch;
+}
+
+.course-hero-title .accent-phrase {
+    color: var(--forest);
+}
+
+.title-accent-bar {
+    width: 48px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--forest);
+    margin-bottom: 1.25rem;
+}
+
+.feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1.15rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.feature-icon-circle {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--forest);
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.feature-divider {
+    width: 1px;
+    align-self: stretch;
+    background: #CFE2D6;
+    flex-shrink: 0;
+}
+
+.feature-card h3 {
+    color: var(--forest);
+    margin: 0 0 0.4rem;
+    font-size: 1.18rem;
+}
+
 .mcq-options {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
