@@ -1,4 +1,4 @@
-"""Shared Jinja2 template engine configuration and safe lesson formatting."""
+"""Shared Jinja2 template engine configuration and interactive lesson formatting."""
 
 import html
 import re
@@ -15,11 +15,10 @@ templates.env.globals["settings"] = get_settings()
 
 
 def format_lesson_content(raw_text: str) -> Markup:
-    """Safely convert lesson markdown (fences, images, tables, quiz toggles, headings, lists) to HTML."""
+    """Safely convert lesson markdown (fences, images, tables, interactive MCQs, headings) to HTML."""
     if not raw_text:
         return Markup("<p class='muted'>Lesson notes are being prepared.</p>")
 
-    # Split out fenced code blocks first so their contents stay untouched
     parts = re.split(r"```([a-zA-Z0-9_-]*)\n([\s\S]*?)```", raw_text)
     html_out = []
 
@@ -39,29 +38,72 @@ def format_lesson_content(raw_text: str) -> Markup:
         else:
             i += 1
 
-    return Markup("\n".join(html_out))
+    rendered_html = "\n".join(html_out)
+    return Markup(rendered_html)
 
 
 def _format_collapsible_sections(text: str) -> str:
-    """Support :::details Title ... ::: collapsible blocks for quiz answers."""
+    """Support :::details Title ... ::: blocks and turn preceding A/B/C/D options into interactive quizzes."""
     segments = re.split(r":::details\s+([^\n]+)\n([\s\S]*?):::", text)
     out = []
     idx = 0
     while idx < len(segments):
         normal_chunk = segments[idx]
+        mcq_options_html = ""
+        if idx + 2 < len(segments):
+            normal_chunk, mcq_options_html = _extract_mcq_options(normal_chunk, segments[idx + 2])
+
         if normal_chunk.strip():
             out.append(_format_text_blocks(normal_chunk))
+
         if idx + 2 < len(segments):
             title = _format_inline(segments[idx + 1].strip())
             body = _format_text_blocks(segments[idx + 2])
-            out.append(
+            details_block = (
                 f'<details class="faq-item quiz-reveal"><summary>{title}</summary>'
                 f'<div class="faq-answer">{body}</div></details>'
             )
+            if mcq_options_html:
+                out.append(f'<div class="mcq-widget" data-mcq>{mcq_options_html}{details_block}</div>')
+            else:
+                out.append(details_block)
             idx += 3
         else:
             idx += 1
     return "\n".join(out)
+
+
+def _extract_mcq_options(chunk: str, answer_body: str) -> tuple[str, str]:
+    """If the end of chunk is an 'A) ... B) ... C) ... D) ...' line, build interactive option buttons."""
+    correct_match = re.search(r"Correct Answer:\s*([A-D])\)", answer_body)
+    if not correct_match:
+        return chunk, ""
+
+    correct_letter = correct_match.group(1)
+    lines = chunk.rstrip().splitlines()
+    if not lines:
+        return chunk, ""
+
+    last_line = lines[-1].strip()
+    opt_matches = re.findall(r"([A-D])\)\s*(.+?)(?=\s+[A-D]\)|$)", last_line)
+    if len(opt_matches) != 4:
+        return chunk, ""
+
+    buttons = []
+    for letter, label_text in opt_matches:
+        safe_label = _format_inline(label_text.strip())
+        buttons.append(
+            f'<button type="button" class="mcq-btn" data-choice="{letter}">'
+            f'<span class="mcq-letter">{letter}</span><span>{safe_label}</span></button>'
+        )
+
+    options_html = (
+        f'<div class="mcq-options" data-correct="{correct_letter}">'
+        f'{"".join(buttons)}</div>'
+        '<div class="mcq-feedback" aria-live="polite"></div>'
+    )
+    remaining_chunk = "\n".join(lines[:-1])
+    return remaining_chunk, options_html
 
 
 def _format_text_blocks(text: str) -> str:
@@ -74,7 +116,10 @@ def _format_text_blocks(text: str) -> str:
             alt = html.escape(m.group(1))
             src = html.escape(m.group(2))
             rendered.append(
-                f'<figure class="lesson-visual"><img src="{src}" alt="{alt}" loading="lazy"></figure>'
+                f'<figure class="lesson-visual">'
+                f'<img src="{src}" alt="{alt}" loading="lazy" data-zoomable>'
+                f'<figcaption class="visual-caption">Tap image to view full screen</figcaption>'
+                f'</figure>'
             )
         elif len(lines) == 1 and lines[0].lstrip().startswith("### "):
             rendered.append(f"<h3>{_format_inline(lines[0].lstrip()[4:])}</h3>")
