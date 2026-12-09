@@ -1087,7 +1087,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 .lesson-visual img {
-    max-width: 100%;
+    max-width: min(100%, 560px);
     height: auto;
     border-radius: var(--radius-sm);
     display: block;

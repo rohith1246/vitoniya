@@ -859,7 +859,7 @@ CURRICULUM_DATA = [
                         "title": "Day 01: Percentages — Fraction-to-% Mental Table (1/2 to 1/20)",
                         "duration_mins": 15,
                         "content_md": (
-                            "![Day 01 — Percentages: Fraction-to-% Mental Table (1/2 to 1/20)](/static/img/daily/day01.png)\n\n"
+                            "![Day 01 — Percentages: Fraction-to-% Mental Table (1/2 to 1/20)](/static/img/daily/day01.webp)\n\n"
                             "## What Is a Percentage? (Explain Like I'm 10 Years Old)\n\n"
                             "Imagine you have **1 giant chocolate bar** made of **100 tiny equal squares**.\n\n"
                             "- **\"Per-cent\"** literally means **\"out of 100\"** (`cent` = 100, like 100 paise in 1 rupee or 100 years in a century).\n"

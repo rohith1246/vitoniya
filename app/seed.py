@@ -69,6 +69,11 @@ def _sync_course(db: Session, data: dict) -> None:
             else:
                 if not existing_lesson.slug:
                     existing_lesson.slug = l_slug
+                if existing_lesson.content_md and "/static/img/daily/day01.png" in existing_lesson.content_md:
+                    existing_lesson.content_md = existing_lesson.content_md.replace(
+                        "/static/img/daily/day01.png",
+                        "/static/img/daily/day01.webp",
+                    )
                 # Automatically upgrade thin starter notes without overwriting longer custom edits
                 if len(existing_lesson.content_md or "") < 900 and len(lesson_data["content_md"]) > len(existing_lesson.content_md or ""):
                     existing_lesson.content_md = lesson_data["content_md"]
