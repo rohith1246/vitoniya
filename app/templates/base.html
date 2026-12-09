@@ -59,7 +59,6 @@
             <nav id="primary-nav" class="nav-links" aria-label="Primary navigation">
                 <a href="/" class="nav-link {% if request.url.path == '/' %}active{% endif %}">Home</a>
                 <a href="/courses" class="nav-link {% if request.url.path.startswith('/courses') %}active{% endif %}">Courses</a>
-                <a href="/daily" class="nav-link {% if request.url.path == '/daily' %}active{% endif %}">100-Day Daily</a>
                 <a href="/interview-questions" class="nav-link {% if request.url.path.startswith('/interview-questions') %}active{% endif %}">Interview Questions</a>
                 <a href="/about" class="nav-link {% if request.url.path == '/about' %}active{% endif %}">About</a>
                 {% if user %}

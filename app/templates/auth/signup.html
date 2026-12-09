@@ -30,6 +30,7 @@
             {% endif %}
 
             <form action="/signup" method="post" data-loading-text="Creating account...">
+                <input type="hidden" name="next_url" value="{{ next_url or '' }}">
                 <div class="form-group">
                     <label for="full_name">Full name</label>
                     <input type="text" id="full_name" name="full_name" required minlength="2" autocomplete="name" placeholder="Your full name">

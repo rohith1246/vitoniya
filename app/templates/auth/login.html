@@ -30,6 +30,7 @@
             {% endif %}
 
             <form action="/login" method="post" data-loading-text="Signing in...">
+                <input type="hidden" name="next_url" value="{{ next_url or '' }}">
                 <div class="form-group">
                     <label for="email">Email address</label>
                     <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com">
