@@ -70,6 +70,11 @@ a {
     text-decoration: none;
 }
 
+img {
+    max-width: 100%;
+    height: auto;
+}
+
 :focus-visible {
     outline: 2px solid var(--terracotta);
     outline-offset: 2px;
@@ -1094,7 +1099,7 @@ input:focus, select:focus, textarea:focus {
 
 .lesson-visual img {
     width: 100%;
-    max-width: 520px;
+    max-width: 440px;
     height: auto;
     border-radius: var(--radius-sm);
     display: block;
