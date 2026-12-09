@@ -1,4 +1,23 @@
 document.addEventListener("DOMContentLoaded", () => {
+    // Theme toggle (Light paper / Dark botanical comfort)
+    const themeBtn = document.getElementById("theme-toggle");
+    const savedTheme = localStorage.getItem("vitoniya_theme");
+    if (savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+    }
+    if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+            const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+            if (isDark) {
+                document.documentElement.removeAttribute("data-theme");
+                localStorage.setItem("vitoniya_theme", "light");
+            } else {
+                document.documentElement.setAttribute("data-theme", "dark");
+                localStorage.setItem("vitoniya_theme", "dark");
+            }
+        });
+    }
+
     // Mobile navbar toggle
     const toggleBtn = document.getElementById("mobile-menu-toggle");
     const navLinks = document.getElementById("primary-nav");
