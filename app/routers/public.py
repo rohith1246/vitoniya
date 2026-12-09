@@ -309,6 +309,36 @@ def interview_question_detail(
     )
 
 
+@router.get("/daily")
+def daily_hub(
+    request: Request,
+    db: Session = Depends(get_db),
+    user: Optional[User] = Depends(get_optional_user),
+):
+    """Instagram Link-in-Bio hub for the 100-Day Aptitude & Placement challenge."""
+    course = (
+        db.query(Course)
+        .options(selectinload(Course.modules).selectinload(Module.lessons))
+        .filter(Course.slug == "100-days-aptitude-quant-reasoning-verbal")
+        .first()
+    )
+    lessons = []
+    if course:
+        lessons = [l for m in course.modules for l in m.lessons]
+        lessons.reverse()  # Show latest day at the top
+
+    return templates.TemplateResponse(
+        request,
+        "pages/daily.html",
+        {
+            "user": user,
+            "course": course,
+            "lessons": lessons,
+            "latest_lesson": lessons[0] if lessons else None,
+        },
+    )
+
+
 @router.get("/ads.txt", include_in_schema=False)
 def ads_txt():
     if settings.ADSENSE_CLIENT_ID:
@@ -376,6 +406,7 @@ def sitemap_xml(db: Session = Depends(get_db)):
     urls = [
         f"  <url><loc>{settings.SITE_URL}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>",
         f"  <url><loc>{settings.SITE_URL}/courses</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>",
+        f"  <url><loc>{settings.SITE_URL}/daily</loc><changefreq>daily</changefreq><priority>0.95</priority></url>",
         f"  <url><loc>{settings.SITE_URL}/interview-questions</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>",
         f"  <url><loc>{settings.SITE_URL}/about</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>",
         f"  <url><loc>{settings.SITE_URL}/faq</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>",

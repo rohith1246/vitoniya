@@ -9,6 +9,7 @@ ENV/
 .pytest_cache/
 .DS_Store
 _archive_agency/
+IMAGES/
 *.db
 *.sqlite3
 resume_rohith_vuppula.tex
