@@ -12,6 +12,16 @@ from app.security import hash_password
 
 settings = get_settings()
 
+REMOVED_COURSE_SLUGS = [
+    "system-design-foundations",
+    "ai-agents-rag-engineering",
+    "web-programming-javascript",
+    "sql-dbms-placement-queries",
+    "btech-jntuh-exam-lab-guide",
+    "fastapi-postgresql-backend",
+    "java-dsa-foundations",
+]
+
 
 def slugify_text(text: str) -> str:
     """Convert any title into a clean URL-friendly slug."""
@@ -106,6 +116,13 @@ def seed_initial_data(db: Session) -> None:
         db.commit()
 
     _backfill_lesson_slugs(db)
+
+    # Remove deprecated starter courses if present in DB
+    deprecated = db.query(Course).filter(Course.slug.in_(REMOVED_COURSE_SLUGS)).all()
+    if deprecated:
+        for old_course in deprecated:
+            db.delete(old_course)
+        db.commit()
 
     for c_data in CURRICULUM_DATA:
         _sync_course(db, c_data)
