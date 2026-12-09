@@ -15,7 +15,7 @@ templates.env.globals["settings"] = get_settings()
 
 
 def format_lesson_content(raw_text: str) -> Markup:
-    """Safely convert lesson markdown (fences, images, tables, interactive MCQs, headings) to HTML."""
+    """Safely convert lesson markdown (fences, images, tables, unified MCQ cards, headings) to HTML."""
     if not raw_text:
         return Markup("<p class='muted'>Lesson notes are being prepared.</p>")
 
@@ -38,20 +38,19 @@ def format_lesson_content(raw_text: str) -> Markup:
         else:
             i += 1
 
-    rendered_html = "\n".join(html_out)
-    return Markup(rendered_html)
+    return Markup("\n".join(html_out))
 
 
 def _format_collapsible_sections(text: str) -> str:
-    """Support :::details Title ... ::: blocks and turn preceding A/B/C/D options into interactive quizzes."""
+    """Render :::details blocks and unify preceding question + A/B/C/D options into .mcq-card."""
     segments = re.split(r":::details\s+([^\n]+)\n([\s\S]*?):::", text)
     out = []
     idx = 0
     while idx < len(segments):
         normal_chunk = segments[idx]
-        mcq_options_html = ""
+        mcq_card_prefix = ""
         if idx + 2 < len(segments):
-            normal_chunk, mcq_options_html = _extract_mcq_options(normal_chunk, segments[idx + 2])
+            normal_chunk, mcq_card_prefix = _extract_unified_mcq(normal_chunk, segments[idx + 2])
 
         if normal_chunk.strip():
             out.append(_format_text_blocks(normal_chunk))
@@ -59,12 +58,18 @@ def _format_collapsible_sections(text: str) -> str:
         if idx + 2 < len(segments):
             title = _format_inline(segments[idx + 1].strip())
             body = _format_text_blocks(segments[idx + 2])
+            eye_icon = (
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+                'stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>'
+                '<circle cx="12" cy="12" r="3"/></svg>'
+            )
             details_block = (
-                f'<details class="faq-item quiz-reveal"><summary>{title}</summary>'
+                f'<details class="faq-item quiz-reveal">'
+                f'<summary><span class="reveal-label">{eye_icon}<span>{title}</span></span></summary>'
                 f'<div class="faq-answer">{body}</div></details>'
             )
-            if mcq_options_html:
-                out.append(f'<div class="mcq-widget" data-mcq>{mcq_options_html}{details_block}</div>')
+            if mcq_card_prefix:
+                out.append(f'<div class="mcq-widget mcq-card" data-mcq>{mcq_card_prefix}{details_block}</div>')
             else:
                 out.append(details_block)
             idx += 3
@@ -73,8 +78,8 @@ def _format_collapsible_sections(text: str) -> str:
     return "\n".join(out)
 
 
-def _extract_mcq_options(chunk: str, answer_body: str) -> tuple[str, str]:
-    """If the end of chunk is an 'A) ... B) ... C) ... D) ...' line, build interactive option buttons."""
+def _extract_unified_mcq(chunk: str, answer_body: str) -> tuple[str, str]:
+    """Extract question heading, prompt, and 4 A/B/C/D buttons into a unified MCQ card."""
     correct_match = re.search(r"Correct Answer:\s*([A-D])\)", answer_body)
     if not correct_match:
         return chunk, ""
@@ -89,6 +94,44 @@ def _extract_mcq_options(chunk: str, answer_body: str) -> tuple[str, str]:
     if len(opt_matches) != 4:
         return chunk, ""
 
+    # Look backwards to grab the question text and optional ### Question N (Tag) header
+    before_opts = "\n".join(lines[:-1]).rstrip()
+    paragraphs = re.split(r"\n\s*\n", before_opts)
+    q_block = paragraphs[-1].strip() if paragraphs else ""
+    remaining_chunk = "\n\n".join(paragraphs[:-1])
+
+    q_num = "Q"
+    q_tag = ""
+    q_lines = [l.strip() for l in q_block.splitlines() if l.strip()]
+    if q_lines and q_lines[0].startswith("### "):
+        header_text = q_lines[0][4:].strip()
+        m_q = re.match(r"Question\s+(\d+)\s*(?:\(([^)]+)\))?", header_text, re.IGNORECASE)
+        if m_q:
+            q_num = f"Q{m_q.group(1)}"
+            q_tag = (m_q.group(2) or "").strip()
+            q_lines = q_lines[1:]
+    elif q_lines:
+        # Check if previous paragraph was a standalone ### Question N header
+        if paragraphs[:-1]:
+            prev_last = paragraphs[-2].strip()
+            if prev_last.startswith("### "):
+                m_q = re.match(r"Question\s+(\d+)\s*(?:\(([^)]+)\))?", prev_last[4:].strip(), re.IGNORECASE)
+                if m_q:
+                    q_num = f"Q{m_q.group(1)}"
+                    q_tag = (m_q.group(2) or "").strip()
+                    remaining_chunk = "\n\n".join(paragraphs[:-2])
+
+    q_prompt_html = _format_inline(" ".join(q_lines)) if q_lines else ""
+    tag_html = f'<span class="q-topic-pill">{html.escape(q_tag)}</span>' if q_tag else ""
+
+    head_html = (
+        '<div class="mcq-card-head">'
+        f'<span class="q-badge">{q_num}</span>'
+        f'<div class="mcq-question-text">{q_prompt_html}</div>'
+        f"{tag_html}"
+        "</div>"
+    )
+
     buttons = []
     for letter, label_text in opt_matches:
         safe_label = _format_inline(label_text.strip())
@@ -98,11 +141,11 @@ def _extract_mcq_options(chunk: str, answer_body: str) -> tuple[str, str]:
         )
 
     options_html = (
+        f"{head_html}"
         f'<div class="mcq-options" data-correct="{correct_letter}">'
         f'{"".join(buttons)}</div>'
         '<div class="mcq-feedback" aria-live="polite"></div>'
     )
-    remaining_chunk = "\n".join(lines[:-1])
     return remaining_chunk, options_html
 
 
@@ -111,6 +154,17 @@ def _format_text_blocks(text: str) -> str:
     rendered = []
     for block in blocks:
         lines = [line.rstrip() for line in block.splitlines() if line.strip()]
+        # Split leading heading line (## or ###) even if followed immediately by body text
+        if lines and lines[0].lstrip().startswith(("### ", "## ")):
+            first = lines[0].lstrip()
+            if first.startswith("### "):
+                rendered.append(f"<h3>{_format_inline(first[4:])}</h3>")
+            else:
+                rendered.append(f"<h2>{_format_inline(first[3:])}</h2>")
+            lines = lines[1:]
+            if not lines:
+                continue
+
         if len(lines) == 1 and re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", lines[0].strip()):
             m = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", lines[0].strip())
             alt = html.escape(m.group(1))
@@ -119,12 +173,8 @@ def _format_text_blocks(text: str) -> str:
                 f'<figure class="lesson-visual">'
                 f'<img src="{src}" alt="{alt}" loading="lazy" data-zoomable>'
                 f'<figcaption class="visual-caption">Tap image to view full screen</figcaption>'
-                f'</figure>'
+                f"</figure>"
             )
-        elif len(lines) == 1 and lines[0].lstrip().startswith("### "):
-            rendered.append(f"<h3>{_format_inline(lines[0].lstrip()[4:])}</h3>")
-        elif len(lines) == 1 and lines[0].lstrip().startswith("## "):
-            rendered.append(f"<h2>{_format_inline(lines[0].lstrip()[3:])}</h2>")
         elif len(lines) >= 2 and lines[0].lstrip().startswith("|") and re.match(r"^\|[\s\-:|]+\|$", lines[1].strip()):
             rendered.append(_format_table(lines))
         elif all(line.lstrip().startswith("- ") for line in lines):
