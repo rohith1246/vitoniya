@@ -82,6 +82,68 @@ document.addEventListener("DOMContentLoaded", () => {
         }, { passive: true });
     }
 
+    // Shared Cached AI Doubt Solver helper (used by lesson MCQs & /mock-test review)
+    window.VitoniyaQuiz = {
+        renderExplainTrigger(container, meta, selectedOption) {
+            if (!container || !meta || !selectedOption) return;
+            container.replaceChildren();
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-doubt";
+            btn.textContent = `Why is Option ${selectedOption} wrong?`;
+
+            const answerDiv = document.createElement("div");
+            answerDiv.className = "mcq-ai-answer";
+            answerDiv.style.display = "none";
+
+            btn.addEventListener("click", async () => {
+                btn.disabled = true;
+                btn.textContent = "Checking explanation...";
+                try {
+                    const res = await fetch("/api/explain-mcq", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            question: meta.question,
+                            options: meta.options,
+                            correct_option: meta.correct,
+                            selected_option: selectedOption,
+                            known_explanation: meta.explanation || "",
+                        }),
+                    });
+                    if (!res.ok) throw new Error("Request failed");
+                    const data = await res.json();
+
+                    answerDiv.replaceChildren();
+                    const badge = document.createElement("span");
+                    badge.className = "mcq-ai-badge";
+                    if (data.source === "postgres_cache") {
+                        badge.textContent = `Instant AI Cache (${data.hits} views)`;
+                    } else if (data.source === "gemini_saved") {
+                        badge.textContent = "AI Tutor (Saved to Cache)";
+                    } else {
+                        badge.textContent = "Step-by-Step Hint";
+                    }
+                    const textNode = document.createElement("p");
+                    textNode.style.margin = "0.35rem 0 0";
+                    textNode.textContent = data.explanation;
+
+                    answerDiv.appendChild(badge);
+                    answerDiv.appendChild(textNode);
+                    answerDiv.style.display = "block";
+                    btn.textContent = `Option ${selectedOption} Explained`;
+                } catch {
+                    btn.disabled = false;
+                    btn.textContent = `Retry: Why is Option ${selectedOption} wrong?`;
+                }
+            });
+
+            container.appendChild(btn);
+            container.appendChild(answerDiv);
+        },
+    };
+
     // Interactive MCQ widgets + live score tracker
     const widgets = document.querySelectorAll("[data-mcq]");
     const scoreBanner = document.getElementById("quiz-score-bar");
@@ -98,8 +160,18 @@ document.addEventListener("DOMContentLoaded", () => {
         widgets.forEach((widget) => {
             const optionsBox = widget.querySelector(".mcq-options");
             const feedback = widget.querySelector(".mcq-feedback");
+            const aiBox = widget.querySelector(".mcq-ai-box");
             const details = widget.querySelector("details");
             const correct = optionsBox ? optionsBox.getAttribute("data-correct") : "";
+            let mcqMeta = null;
+            const rawPayload = widget.getAttribute("data-mcq-payload");
+            if (rawPayload) {
+                try {
+                    mcqMeta = JSON.parse(rawPayload);
+                } catch {
+                    mcqMeta = null;
+                }
+            }
 
             widget.querySelectorAll(".mcq-btn").forEach((btn) => {
                 btn.addEventListener("click", () => {
@@ -123,7 +195,10 @@ document.addEventListener("DOMContentLoaded", () => {
                         btn.classList.add("is-wrong");
                         if (feedback) {
                             feedback.className = "mcq-feedback bad";
-                            feedback.textContent = "Not quite — try another option or open the explanation.";
+                            feedback.textContent = "Not quite — try another option or ask why below.";
+                        }
+                        if (aiBox && mcqMeta) {
+                            window.VitoniyaQuiz.renderExplainTrigger(aiBox, mcqMeta, choice);
                         }
                     }
                     updateScore();

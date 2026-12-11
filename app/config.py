@@ -32,6 +32,8 @@ class Settings:
     ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "VitoniyaAdmin@2026")
     ADMIN_NAME: str = os.getenv("ADMIN_NAME", "Rohith Vuppula")
     ADSENSE_CLIENT_ID: str = os.getenv("ADSENSE_CLIENT_ID", "ca-pub-2518255560575444").strip()
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "").strip()
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
 
 
 @lru_cache

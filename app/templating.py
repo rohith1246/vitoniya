@@ -1,6 +1,7 @@
 """Shared Jinja2 template engine configuration and interactive lesson formatting."""
 
 import html
+import json
 import re
 from pathlib import Path
 
@@ -8,6 +9,7 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 
 from app.config import get_settings
+from app.mcq_parser import DETAILS_BLOCK_RE, parse_mcq_block
 
 BASE_APP_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(BASE_APP_DIR / "templates"))
@@ -43,14 +45,15 @@ def format_lesson_content(raw_text: str) -> Markup:
 
 def _format_collapsible_sections(text: str) -> str:
     """Render :::details blocks and unify preceding question + A/B/C/D options into .mcq-card."""
-    segments = re.split(r":::details\s+([^\n]+)\n([\s\S]*?):::", text)
+    segments = DETAILS_BLOCK_RE.split(text)
     out = []
     idx = 0
     while idx < len(segments):
         normal_chunk = segments[idx]
         mcq_card_prefix = ""
+        mcq_payload_attr = ""
         if idx + 2 < len(segments):
-            normal_chunk, mcq_card_prefix = _extract_unified_mcq(normal_chunk, segments[idx + 2])
+            normal_chunk, mcq_card_prefix, mcq_payload_attr = _extract_unified_mcq(normal_chunk, segments[idx + 2])
 
         if normal_chunk.strip():
             out.append(_format_text_blocks(normal_chunk))
@@ -69,7 +72,10 @@ def _format_collapsible_sections(text: str) -> str:
                 f'<div class="faq-answer">{body}</div></details>'
             )
             if mcq_card_prefix:
-                out.append(f'<div class="mcq-widget mcq-card" data-mcq>{mcq_card_prefix}{details_block}</div>')
+                out.append(
+                    f'<div class="mcq-widget mcq-card" data-mcq {mcq_payload_attr}>'
+                    f'{mcq_card_prefix}{details_block}</div>'
+                )
             else:
                 out.append(details_block)
             idx += 3
@@ -78,75 +84,51 @@ def _format_collapsible_sections(text: str) -> str:
     return "\n".join(out)
 
 
-def _extract_unified_mcq(chunk: str, answer_body: str) -> tuple[str, str]:
-    """Extract question heading, prompt, and 4 A/B/C/D buttons into a unified MCQ card."""
-    correct_match = re.search(r"Correct Answer:\s*([A-D])\)", answer_body)
-    if not correct_match:
-        return chunk, ""
+def _extract_unified_mcq(chunk: str, answer_body: str) -> tuple[str, str, str]:
+    """Build unified MCQ card HTML + safe JSON metadata for the cached doubt solver."""
+    parsed = parse_mcq_block(chunk, answer_body)
+    if not parsed:
+        return chunk, "", ""
 
-    correct_letter = correct_match.group(1)
-    lines = chunk.rstrip().splitlines()
-    if not lines:
-        return chunk, ""
-
-    last_line = lines[-1].strip()
-    opt_matches = re.findall(r"([A-D])\)\s*(.+?)(?=\s+[A-D]\)|$)", last_line)
-    if len(opt_matches) != 4:
-        return chunk, ""
-
-    # Look backwards to grab the question text and optional ### Question N (Tag) header
-    before_opts = "\n".join(lines[:-1]).rstrip()
-    paragraphs = re.split(r"\n\s*\n", before_opts)
-    q_block = paragraphs[-1].strip() if paragraphs else ""
-    remaining_chunk = "\n\n".join(paragraphs[:-1])
-
-    q_num = "Q"
-    q_tag = ""
-    q_lines = [l.strip() for l in q_block.splitlines() if l.strip()]
-    if q_lines and q_lines[0].startswith("### "):
-        header_text = q_lines[0][4:].strip()
-        m_q = re.match(r"Question\s+(\d+)\s*(?:\(([^)]+)\))?", header_text, re.IGNORECASE)
-        if m_q:
-            q_num = f"Q{m_q.group(1)}"
-            q_tag = (m_q.group(2) or "").strip()
-            q_lines = q_lines[1:]
-    elif q_lines:
-        # Check if previous paragraph was a standalone ### Question N header
-        if paragraphs[:-1]:
-            prev_last = paragraphs[-2].strip()
-            if prev_last.startswith("### "):
-                m_q = re.match(r"Question\s+(\d+)\s*(?:\(([^)]+)\))?", prev_last[4:].strip(), re.IGNORECASE)
-                if m_q:
-                    q_num = f"Q{m_q.group(1)}"
-                    q_tag = (m_q.group(2) or "").strip()
-                    remaining_chunk = "\n\n".join(paragraphs[:-2])
-
-    q_prompt_html = _format_inline(" ".join(q_lines)) if q_lines else ""
-    tag_html = f'<span class="q-topic-pill">{html.escape(q_tag)}</span>' if q_tag else ""
+    q_prompt_html = _format_inline(parsed["raw_prompt"]) if parsed["raw_prompt"] else ""
+    tag_html = f'<span class="q-topic-pill">{html.escape(parsed["q_tag"])}</span>' if parsed["q_tag"] else ""
 
     head_html = (
         '<div class="mcq-card-head">'
-        f'<span class="q-badge">{q_num}</span>'
+        f'<span class="q-badge">{parsed["q_num"]}</span>'
         f'<div class="mcq-question-text">{q_prompt_html}</div>'
         f"{tag_html}"
         "</div>"
     )
 
     buttons = []
-    for letter, label_text in opt_matches:
+    for letter, label_text in parsed["options_list"]:
         safe_label = _format_inline(label_text.strip())
         buttons.append(
             f'<button type="button" class="mcq-btn" data-choice="{letter}">'
             f'<span class="mcq-letter">{letter}</span><span>{safe_label}</span></button>'
         )
 
+    payload_json = html.escape(
+        json.dumps(
+            {
+                "question": parsed["plain_prompt"],
+                "options": parsed["options"],
+                "correct": parsed["correct"],
+                "explanation": parsed["plain_explanation"],
+            },
+            ensure_ascii=False,
+        )
+    )
+
     options_html = (
         f"{head_html}"
-        f'<div class="mcq-options" data-correct="{correct_letter}">'
+        f'<div class="mcq-options" data-correct="{parsed["correct"]}">'
         f'{"".join(buttons)}</div>'
         '<div class="mcq-feedback" aria-live="polite"></div>'
+        '<div class="mcq-ai-box" aria-live="polite"></div>'
     )
-    return remaining_chunk, options_html
+    return parsed["remaining_chunk"], options_html, f'data-mcq-payload="{payload_json}"'
 
 
 def _format_text_blocks(text: str) -> str:

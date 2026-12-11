@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}10-Minute Placement Speed Test (Free Random Mock) | VitoniyaEdu{% endblock %}
+{% block meta_description %}Take a free 10-minute random placement mock test with 15 questions across Quantitative Aptitude and Python/Java/SQL/PostgreSQL/AI interview questions on VitoniyaEdu.{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <span class="issue-label">Live Placement Simulator &middot; Zero Login Required</span>
+        <h1>10-Minute Placement Speed Test</h1>
+        <p class="lead">
+            Practice <strong>15 random questions</strong> drawn live from <strong>{{ pool_stats.total_count }}</strong> verified questions
+            ({{ pool_stats.aptitude_count }} Quant &amp; Aptitude + {{ pool_stats.interview_count }} Tech Interview MCQs), with instant scoring and AI doubt explanations.
+        </p>
+    </div>
+</section>
+
+<section class="section" style="padding-top:2rem;">
+    <div class="container" style="max-width:860px;">
+        <div id="mock-test-app">
+            <!-- Stage 1: Setup -->
+            <div id="mt-setup" class="card" style="padding:1.75rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
+                    <div>
+                        <span class="section-num">STEP 01 / CHOOSE TRACK</span>
+                        <h2 style="margin:0.2rem 0 0;">Configure Your 15-Question Sprint</h2>
+                    </div>
+                    <span class="tag tag-green">{{ pool_stats.total_count }} Questions in Pool</span>
+                </div>
+
+                <div class="mt-mode-grid" role="radiogroup" aria-label="Select mock test mode">
+                    <label class="mt-mode-card active">
+                        <input type="radio" name="mt-mode" value="mixed" checked>
+                        <span class="mt-mode-title">Mixed Placement (Recommended)</span>
+                        <span class="mt-mode-sub">~10 Quant Aptitude + 5 Python/Java/SQL/AI MCQs</span>
+                    </label>
+                    <label class="mt-mode-card">
+                        <input type="radio" name="mt-mode" value="aptitude">
+                        <span class="mt-mode-title">Quant &amp; Aptitude Only</span>
+                        <span class="mt-mode-sub">15 random speed-math &amp; puzzle questions ({{ pool_stats.aptitude_count }} pool)</span>
+                    </label>
+                    <label class="mt-mode-card">
+                        <input type="radio" name="mt-mode" value="interview">
+                        <span class="mt-mode-title">Tech Interview Rapid-Fire</span>
+                        <span class="mt-mode-sub">15 random Python, Java, SQL, PostgreSQL &amp; RAG MCQs ({{ pool_stats.interview_count }} pool)</span>
+                    </label>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--border-subtle);">
+                    <div class="muted" style="font-size:0.88rem;">
+                        <strong>Rules:</strong> 15 questions &middot; 10:00 countdown &middot; Instant scorecard &amp; AI explanations.
+                    </div>
+                    <button id="mt-start-btn" type="button" class="btn btn-primary">
+                        Start 10-Minute Speed Test &rarr;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stage 2: Active Test -->
+            <div id="mt-running" style="display:none;">
+                <div class="mt-topbar">
+                    <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                        <span id="mt-q-counter" class="tag tag-green">Question 1 of 15</span>
+                        <span id="mt-answered-count" class="muted" style="font-size:0.86rem;">0 / 15 answered</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:0.75rem;">
+                        <span id="mt-timer" class="mt-timer-pill" aria-live="off">10:00</span>
+                        <button id="mt-submit-btn" type="button" class="btn btn-primary btn-sm">Finish &amp; Score</button>
+                    </div>
+                </div>
+
+                <div id="mt-palette" class="mt-palette" aria-label="Question navigator"></div>
+
+                <div id="mt-question-card" class="mcq-widget" style="margin-top:1rem;">
+                    <div class="mcq-card-head">
+                        <span id="mt-q-badge" class="q-badge">Q1</span>
+                        <div id="mt-q-text" class="mcq-question-text"></div>
+                        <span id="mt-q-topic" class="q-topic-pill"></span>
+                    </div>
+                    <div id="mt-options" class="mcq-options"></div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; margin-top:1.35rem; padding-top:1rem; border-top:1px solid var(--border-subtle); flex-wrap:wrap;">
+                        <button id="mt-prev-btn" type="button" class="btn btn-secondary btn-sm">&larr; Previous</button>
+                        <button id="mt-clear-btn" type="button" class="btn btn-ghost btn-sm">Clear Selection</button>
+                        <button id="mt-next-btn" type="button" class="btn btn-primary btn-sm">Next Question &rarr;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stage 3: Instant Scorecard & Review -->
+            <div id="mt-results" style="display:none;">
+                <div class="card" style="padding:1.75rem; margin-bottom:1.5rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+                        <div>
+                            <span class="section-num">FINAL SCORECARD</span>
+                            <h2 id="mt-verdict-title" style="margin:0.2rem 0 0.35rem;">Placement Sprint Complete</h2>
+                            <p id="mt-verdict-sub" class="muted" style="margin:0;"></p>
+                        </div>
+                        <span id="mt-score-badge" class="quiz-score-pill" style="font-size:1rem; padding:0.45rem 1rem;">0 / 15</span>
+                    </div>
+
+                    <div class="stats-row" style="margin-top:1.35rem; margin-bottom:1.25rem;">
+                        <div class="stat-box">
+                            <div id="mt-res-score" class="stat-num">0/15</div>
+                            <div class="stat-label">Score</div>
+                        </div>
+                        <div class="stat-box">
+                            <div id="mt-res-acc" class="stat-num">0%</div>
+                            <div class="stat-label">Accuracy</div>
+                        </div>
+                        <div class="stat-box">
+                            <div id="mt-res-time" class="stat-num">0m 00s</div>
+                            <div class="stat-label">Time Taken</div>
+                        </div>
+                    </div>
+
+                    <div id="mt-topic-breakdown" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.35rem;"></div>
+
+                    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; padding-top:1rem; border-top:1px solid var(--border-subtle);">
+                        <button id="mt-share-btn" type="button" class="btn btn-primary btn-sm">Copy Challenge Score</button>
+                        <button id="mt-retry-btn" type="button" class="btn btn-secondary btn-sm">Take New 15-Q Sprint &rarr;</button>
+                    </div>
+                </div>
+
+                <h3 style="margin:1.75rem 0 1rem;">Question-by-Question Review &amp; AI Doubt Solver</h3>
+                <div id="mt-review-list"></div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/mock_test.js?v=20261211"></script>
+{% endblock %}

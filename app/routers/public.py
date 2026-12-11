@@ -14,6 +14,7 @@ from app.interview_data import INTERVIEW_GUIDES
 from app.models.course import Course, Module
 from app.models.progress import Enrollment, LessonProgress
 from app.models.user import User
+from app.quiz_service import get_question_pool
 from app.templating import templates
 
 router = APIRouter(tags=["Public"])
@@ -327,6 +328,24 @@ def interview_question_detail(
     )
 
 
+@router.get("/mock-test")
+def mock_test_page(request: Request, user: Optional[User] = Depends(get_optional_user)):
+    """10-Minute Random Placement Speed Test across Quant Aptitude & Interview Q&A MCQs."""
+    pool = get_question_pool()
+    return templates.TemplateResponse(
+        request,
+        "mock_test.html",
+        {
+            "user": user,
+            "pool_stats": {
+                "aptitude_count": pool["aptitude_count"],
+                "interview_count": pool["interview_count"],
+                "total_count": pool["total_count"],
+            },
+        },
+    )
+
+
 @router.get("/daily", include_in_schema=False)
 def daily_redirect():
     """Redirect Instagram bio link straight to the 100-Day Placement course page."""
@@ -403,6 +422,7 @@ def sitemap_xml(db: Session = Depends(get_db)):
     urls = [
         f"  <url><loc>{settings.SITE_URL}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>",
         f"  <url><loc>{settings.SITE_URL}/courses</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>",
+        f"  <url><loc>{settings.SITE_URL}/mock-test</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>",
         f"  <url><loc>{settings.SITE_URL}/interview-questions</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>",
         f"  <url><loc>{settings.SITE_URL}/about</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>",
         f"  <url><loc>{settings.SITE_URL}/faq</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>",

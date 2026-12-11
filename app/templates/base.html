@@ -31,7 +31,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/styles.css?v=20261209d">
+    <link rel="stylesheet" href="/static/css/styles.css?v=20261211">
 
     <script type="application/ld+json">
     {
@@ -70,6 +70,10 @@
                     <a href="/interview-questions" class="nav-link {% if request.url.path.startswith('/interview-questions') %}active{% endif %}">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>
                         <span>Interview Questions</span>
+                    </a>
+                    <a href="/mock-test" class="nav-link {% if request.url.path.startswith('/mock-test') %}active{% endif %}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>Mock Test</span>
                     </a>
                     <a href="/about" class="nav-link {% if request.url.path == '/about' %}active{% endif %}">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
@@ -128,6 +132,7 @@
                     <ul class="footer-links">
                         <li><a href="/" class="link-reveal">Home</a></li>
                         <li><a href="/courses" class="link-reveal">Explore Courses</a></li>
+                        <li><a href="/mock-test" class="link-reveal">10-Min Speed Test</a></li>
                         <li><a href="/interview-questions" class="link-reveal">Interview Questions</a></li>
                         <li><a href="/faq" class="link-reveal">FAQ</a></li>
                     </ul>
@@ -160,6 +165,7 @@
         </div>
     </footer>
 
-    <script src="/static/js/app.js?v=20261209b"></script>
+    <script src="/static/js/app.js?v=20261211"></script>
+    {% block extra_scripts %}{% endblock %}
 </body>
 </html>
