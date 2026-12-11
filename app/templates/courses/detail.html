@@ -1,7 +1,25 @@
 {% extends "base.html" %}
 
 {% block title %}{{ course.title }} | VitoniyaEdu{% endblock %}
-{% block meta_description %}{{ course.subtitle }}{% endblock %}
+{% block meta_description %}{{ course.subtitle }} Free visual lessons, shortcuts, and interactive practice MCQs for campus placements on VitoniyaEdu.{% endblock %}
+
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "name": {{ course.title | tojson }},
+  "description": {{ course.description | tojson }},
+  "educationalLevel": {{ course.level | tojson }},
+  "url": {{ (settings.SITE_URL ~ "/courses/" ~ course.slug) | tojson }},
+  "provider": {
+    "@type": "Organization",
+    "name": "Vitoniya Labs",
+    "sameAs": {{ settings.SITE_URL | tojson }}
+  }
+}
+</script>
+{% endblock %}
 
 {% block content %}
 <section class="section">

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}{{ lesson.title }} | {{ course.title }} | VitoniyaEdu{% endblock %}
-{% block meta_description %}Learn {{ lesson.title }} in {{ course.title }}. Free practical engineering notes, code examples, and practice tasks on VitoniyaEdu.{% endblock %}
+{% block meta_description %}Learn {{ lesson.title }} with visual memory tricks, beginner-friendly stories, 10 solved placement MCQs, and AI doubt explanations on VitoniyaEdu.{% endblock %}
 {% block meta_robots %}index, follow{% endblock %}
 
 {% block extra_head %}
@@ -9,17 +9,17 @@
 {
   "@context": "https://schema.org",
   "@type": "LearningResource",
-  "name": "{{ lesson.title }}",
-  "educationalLevel": "{{ course.level }}",
+  "name": {{ lesson.title | tojson }},
+  "educationalLevel": {{ course.level | tojson }},
   "isPartOf": {
     "@type": "Course",
-    "name": "{{ course.title }}",
-    "url": "{{ settings.SITE_URL }}/courses/{{ course.slug }}"
+    "name": {{ course.title | tojson }},
+    "url": {{ (settings.SITE_URL ~ "/courses/" ~ course.slug) | tojson }}
   },
   "provider": {
     "@type": "Organization",
     "name": "Vitoniya Labs",
-    "url": "{{ settings.SITE_URL }}"
+    "url": {{ settings.SITE_URL | tojson }}
   }
 }
 </script>

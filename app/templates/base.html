@@ -11,8 +11,8 @@
       gtag('config', 'G-0TM3P2MPPE');
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}VitoniyaEdu | Digital Learning Journal by Vitoniya Labs{% endblock %}</title>
-    <meta name="description" content="{% block meta_description %}VitoniyaEdu by Vitoniya Labs is an editorial learning platform for structured software engineering courses in Java, Data Structures, FastAPI, and PostgreSQL.{% endblock %}">
+    <title>{% block title %}VitoniyaEdu | 100-Day Placement Aptitude, Speed Tests &amp; Interview Prep{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Free visual 100-Day Placement Aptitude course (Quant, Reasoning, Verbal, DI), 10-minute random mock tests, and 400+ Python, Java, SQL, PostgreSQL &amp; AI interview Q&amp;As on VitoniyaEdu.{% endblock %}">
     <meta name="robots" content="{% block meta_robots %}index, follow{% endblock %}">
     <link rel="canonical" href="{{ settings.SITE_URL }}{{ request.url.path }}">
     <meta name="google-site-verification" content="googlebfdaeb45b812b897">
@@ -23,9 +23,13 @@
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="VitoniyaEdu">
-    <meta property="og:title" content="VitoniyaEdu | Built by Vitoniya Labs">
-    <meta property="og:description" content="Structured engineering courses in Java, DSA, FastAPI, and PostgreSQL.">
+    <meta property="og:title" content="{{ self.title() }}">
+    <meta property="og:description" content="{{ self.meta_description() }}">
+    <meta property="og:image" content="{% block og_image %}{{ settings.SITE_URL }}/static/img/logo.png{% endblock %}">
     <meta property="og:url" content="{{ settings.SITE_URL }}{{ request.url.path }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ self.title() }}">
+    <meta name="twitter:description" content="{{ self.meta_description() }}">
 
     <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
